@@ -53,24 +53,26 @@ Create a `.env` file in the root directory:
 
 ```plaintext
 PORT=5000
-GRPC_PORT=50051
+GRPC_PORT=50051            # bare port, or a full address such as 0.0.0.0:50051
 MONGODB_URI=your_mongodb_connection_string
 ```
+
+`DB_USERNAME` and `DB_PASSWORD` are still read as a fallback for the original Atlas cluster when `MONGODB_URI` is not set.
 
 ## Running the Application
 
 ```bash
-# Start the Express server
-npm run start:express
-
-# Start the gRPC server
-npm run start:grpc
+# Starts the gRPC server and the Express server together
+npm start
 ```
+
+If the database is unreachable the servers stay up, retry the connection every 30 seconds, and `/api/questions` returns `503` until it connects.
 
 ## API Endpoints
 
 The REST API is available at `/api` with the following endpoints:
-- GET `/api/questions` - Fetch questions with pagination and search
+- GET `/api/questions` - Fetch questions with pagination and search (`page`, `limit` up to 50, `search`, `types` as a comma-separated list)
+- GET `/health` - Liveness check
 
 ## gRPC Services
 
@@ -79,7 +81,7 @@ The gRPC server provides the following services:
 
 ## Technical Details
 
-**Express Server (main.js)**
+**Express Server (index.js)**
 - Handles HTTP requests
 - Implements CORS
 - Processes JSON and URL-encoded bodies
